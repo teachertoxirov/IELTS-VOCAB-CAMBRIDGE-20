@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDUNEST — IELTS Cambridge 20 Vocab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#e63946;--red-hover:#c62d39;--red-dim:#fce8ea;--red-glow:rgba(230,57,70,.12);
+  --green:#22a55b;--green-dim:#e6f7ee;--green-bdr:rgba(34,165,91,.25);
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;
+  --gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;
+  --gray-800:#1f2937;--gray-900:#111827;
+  --shadow:0 4px 24px rgba(0,0,0,.06);--shadow-lg:0 12px 40px rgba(0,0,0,.1);
+  --fh:'Playfair Display',serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace
+}
+body{font-family:var(--fb);background:#fff;color:var(--gray-800);min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+#welcome-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff 0%,#fef2f2 40%,#fff 70%,#fef8f8 100%);position:relative;overflow:hidden}
+#welcome-screen::before{content:'';position:absolute;top:-120px;right:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(230,57,70,.06) 0%,transparent 70%);pointer-events:none}
+.wcard{background:#fff;border:1px solid var(--gray-200);border-radius:20px;box-shadow:0 8px 48px rgba(230,57,70,.07),0 2px 8px rgba(0,0,0,.04);padding:52px 48px 44px;width:100%;max-width:430px;text-align:center;position:relative;z-index:1}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+.logo-row img{height:42px;width:auto;border-radius:10px}
+.brand{font-family:var(--fh);font-size:28px;font-weight:800;color:var(--gray-900);letter-spacing:-.5px}
+.brand-sub{font-size:10.5px;letter-spacing:3.5px;text-transform:uppercase;color:var(--gray-400);font-weight:500;margin-bottom:6px}
+.wcard-divider{width:40px;height:2px;background:var(--red);margin:0 auto 24px;border-radius:1px}
+.wcard h2{font-family:var(--fh);font-size:19px;font-weight:700;color:var(--gray-800);margin-bottom:6px}
+.wcard .wcard-desc{font-size:13.5px;color:var(--gray-500);margin-bottom:24px;line-height:1.55}
+.wcard input[type="text"]{width:100%;border:2px solid var(--gray-200);border-radius:10px;padding:13px 16px;font-size:15px;font-family:var(--fb);color:var(--gray-800);outline:none;transition:border-color .15s,box-shadow .15s}
+.wcard input[type="text"]:focus{border-color:var(--red);box-shadow:0 0 0 4px var(--red-glow)}
+.err-msg{color:var(--red);font-size:12.5px;margin:8px 0 12px;display:none;text-align:left}
+.btn-start{width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:600;font-family:var(--fb);cursor:pointer;transition:background .15s,box-shadow .15s;margin-top:8px}
+.btn-start:hover{background:var(--red-hover);box-shadow:0 4px 16px rgba(230,57,70,.25)}
+#practice-screen{display:none;flex-direction:column;height:100vh;overflow:hidden;background:var(--gray-50)}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;background:#fff;border-bottom:1.5px solid var(--gray-200);flex-shrink:0;z-index:10}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-logo{height:26px;width:auto;border-radius:5px}
+.tb-brand{font-family:var(--fh);font-weight:700;font-size:16px;color:var(--gray-900)}
+.rp-pill{background:var(--red-dim);color:var(--red);border-radius:20px;padding:3px 11px;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.tb-right{display:flex;align-items:center;gap:10px}
+.name-badge{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:20px;padding:4px 13px;font-size:12.5px;font-weight:500;color:var(--gray-600);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer-box{border:2px solid var(--red);background:var(--red-dim);border-radius:8px;padding:4px 13px;font-family:var(--fm);font-size:16px;font-weight:600;color:var(--red);min-width:78px;text-align:center}
+.progress-strip{height:3px;background:var(--gray-200);flex-shrink:0}
+.progress-fill{height:100%;background:var(--red);width:0%;transition:width .4s ease}
+.vocab-area{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.set-row{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:680px}
+.set-label{font-family:var(--fm);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-400)}
+.word-counter{font-family:var(--fm);font-size:11px;color:var(--gray-400)}
+.vocab-card{width:100%;max-width:680px;background:#fff;border:2px solid var(--gray-200);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:border-color .2s}
+.vocab-card.answered{border-color:var(--green)}
+.vc-head{padding:28px 32px 24px;border-bottom:1px solid var(--gray-100)}
+.vc-meta{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.vc-num{font-family:var(--fm);font-size:11px;font-weight:600;color:var(--red);background:var(--red-dim);border-radius:5px;padding:2px 8px}
+.vc-set{font-family:var(--fm);font-size:11px;color:var(--gray-400);letter-spacing:.06em;text-transform:uppercase}
+.vc-word{font-family:var(--fh);font-size:clamp(24px,4vw,38px);font-weight:700;color:var(--gray-900);line-height:1.15;margin-bottom:6px;word-break:break-word}
+.vc-ipa{font-family:var(--fm);font-size:14px;color:var(--gray-400);font-weight:400}
+.vc-body{padding:20px 32px 24px}
+.vc-body-label{font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.write-input{width:100%;border:2px solid var(--gray-200);border-radius:10px;padding:12px 16px;font-size:15px;font-family:var(--fb);color:var(--gray-800);outline:none;resize:none;transition:border-color .15s,box-shadow .15s;min-height:72px;line-height:1.5}
+.write-input:focus{border-color:var(--red);box-shadow:0 0 0 4px var(--red-glow)}
+.write-input:disabled{background:var(--gray-50);cursor:not-allowed;opacity:.7}
+.answer-reveal{display:none;margin-top:14px;padding:16px 18px;background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:10px}
+.answer-reveal.show{display:block}
+.ar-label{font-family:var(--fm);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-400);margin-bottom:8px}
+.ar-rows{display:flex;flex-direction:column;gap:6px}
+.ar-row{display:flex;align-items:baseline;gap:12px}
+.ar-lang{font-family:var(--fm);font-size:10px;color:var(--gray-400);letter-spacing:.12em;text-transform:uppercase;min-width:24px;flex-shrink:0}
+.ar-text{font-family:var(--fh);font-size:1.25rem;font-style:italic;color:var(--gray-800);line-height:1.3}
+.vc-foot{padding:16px 32px;border-top:1px solid var(--gray-100);display:flex;gap:10px;align-items:center}
+.btn-check{flex:1;background:var(--red);color:#fff;border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer;transition:all .15s}
+.btn-check:hover{background:var(--red-hover)}
+.btn-check:disabled{opacity:.35;cursor:not-allowed}
+.btn-know{flex:1;background:var(--green-dim);color:var(--green);border:1.5px solid var(--green-bdr);border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer;transition:all .15s}
+.btn-know:hover{background:rgba(34,165,91,.14)}
+.btn-dk{flex:1;background:var(--red-dim);color:var(--red);border:1.5px solid rgba(230,57,70,.25);border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer;transition:all .15s}
+.btn-dk:hover{background:rgba(230,57,70,.12)}
+.btn-skip{padding:11px 14px;background:transparent;color:var(--gray-400);border:1.5px solid var(--gray-200);border-radius:10px;font-size:13px;font-weight:500;font-family:var(--fb);cursor:pointer;transition:all .15s}
+.btn-skip:hover{color:var(--gray-600);border-color:var(--gray-400)}
+.foot-check{display:flex;gap:10px;width:100%}
+.foot-judge{display:none;gap:10px;width:100%}
+.kb-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%;max-width:680px}
+.kb-hint{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--gray-400)}
+.kbd{background:var(--gray-100);border:1px solid var(--gray-300);border-bottom-width:2px;border-radius:4px;padding:1px 7px;font-family:var(--fm);font-size:10px;color:var(--gray-500)}
+.submit-wrap{padding:16px 0 0;text-align:center}
+.btn-submit{background:var(--red);color:#fff;border:none;border-radius:10px;padding:13px 40px;font-size:14px;font-weight:700;font-family:var(--fb);cursor:pointer;transition:background .15s,box-shadow .15s}
+.btn-submit:hover{background:var(--red-hover);box-shadow:0 4px 16px rgba(230,57,70,.25)}
+.modal-ov{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+.modal-ov.show{display:flex}
+.modal-card{background:#fff;border-radius:20px;padding:38px 42px;max-width:420px;width:92%;text-align:center;box-shadow:var(--shadow-lg)}
+.modal-icon{font-size:36px;margin-bottom:12px}
+.modal-title{font-family:var(--fh);font-size:21px;font-weight:700;margin-bottom:8px;color:var(--gray-900)}
+.modal-msg{font-size:13.5px;color:var(--gray-500);margin-bottom:24px;line-height:1.6}
+.modal-btns{display:flex;gap:12px;justify-content:center}
+.btn-cancel{border:2px solid var(--gray-300);background:#fff;color:var(--gray-700);border-radius:10px;padding:11px 26px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer}
+.btn-yes{background:var(--red);color:#fff;border:none;border-radius:10px;padding:11px 26px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer}
+.btn-yes:hover{background:var(--red-hover)}
+#result-screen{display:none;min-height:100vh;background:linear-gradient(160deg,#fff 0%,#fef2f2 40%,#fff 70%,#fef8f8 100%);padding:40px 20px;overflow-y:auto}
+.res-card{background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);max-width:700px;width:100%;overflow:hidden;margin:0 auto}
+.res-header{background:var(--red);padding:26px 32px}
+.res-brand{font-family:var(--fh);font-size:22px;font-weight:800;color:#fff}
+.res-sub{font-size:11.5px;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:1.8px}
+.res-body{padding:28px 32px}
+.success-msg{background:var(--green-dim);border:1.5px solid var(--green);border-radius:10px;padding:11px 18px;font-size:13.5px;color:var(--green);font-weight:600;text-align:center;margin-bottom:20px;display:none}
+.res-meta{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.meta-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gray-500)}
+.meta-item strong{color:var(--gray-800)}
+.ans-wrap{border:2px solid var(--gray-200);border-radius:12px;overflow:hidden;margin-bottom:24px}
+.ans-hdr{background:var(--gray-100);padding:12px 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--gray-500)}
+.ans-row{display:flex;align-items:flex-start;padding:10px 18px;border-bottom:1px solid var(--gray-100);gap:12px}
+.ans-row:last-child{border-bottom:none}
+.ans-row:nth-child(even){background:var(--gray-50)}
+.ans-word{font-family:var(--fh);font-weight:700;font-size:13px;color:var(--gray-900);min-width:160px;flex-shrink:0}
+.ans-v{font-family:var(--fm);font-size:12px;color:var(--gray-700);flex:1}
+.ans-v.none{font-style:italic;color:var(--gray-400);font-family:var(--fb)}
+.ans-status{font-family:var(--fm);font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px;flex-shrink:0}
+.ans-status.k{background:var(--green-dim);color:var(--green)}
+.ans-status.r{background:var(--red-dim);color:var(--red)}
+.ans-status.s{background:var(--gray-100);color:var(--gray-500)}
+.res-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn-copy{border:2px solid var(--gray-300);background:#fff;color:var(--gray-800);border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer}
+.btn-pdf{background:var(--red);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer}
+.btn-pdf:hover{background:var(--red-hover)}
+.btn-contact{background:#229ED9;color:#fff;border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;font-family:var(--fb);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:640px){.wcard{padding:36px 24px 32px}.vc-head,.vc-body,.vc-foot{padding-left:20px;padding-right:20px}.vc-word{font-size:22px}.foot-check,.foot-judge{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div id="welcome-screen"><div class="wcard">
+  <div class="logo-row">
+    <img src="https://i.ibb.co/WWYjsWTh/image.png" alt="EDUNEST" onerror="this.style.display='none'">
+    <span class="brand">EDUNEST</span>
+  </div>
+  <div class="brand-sub">Vocabulary Practice</div>
+  <div class="wcard-divider"></div>
+  <h2>IELTS Cambridge 20 — VOCAB</h2>
+  <p class="wcard-desc">400 words · 25 parts · English → O'zbekcha · IPA included</p>
+  <input type="text" id="name-inp" placeholder="Enter your full name..." autocomplete="off">
+  <div class="err-msg" id="name-err">Please enter your name to continue.</div>
+  <button class="btn-start" id="start-btn">Start Practice →</button>
+</div></div>
+
+<div class="modal-ov" id="submit-modal"><div class="modal-card">
+  <div class="modal-icon">📋</div>
+  <div class="modal-title">Submit Your Session?</div>
+  <div class="modal-msg">Your timer will stop and results will be recorded.</div>
+  <div class="modal-btns">
+    <button class="btn-cancel" id="modal-cancel">Cancel</button>
+    <button class="btn-yes" id="modal-yes">Yes, Submit</button>
+  </div>
+</div></div>
+
+<div id="practice-screen">
+  <div class="top-bar">
+    <div class="tb-left">
+      <img src="https://i.ibb.co/WWYjsWTh/image.png" class="tb-logo" alt="" onerror="this.style.display='none'">
+      <span class="tb-brand">EDUNEST</span>
+      <span class="rp-pill">IELTS C20</span>
+    </div>
+    <div class="tb-right">
+      <span class="name-badge" id="top-name">Student</span>
+      <div class="timer-box" id="timer">00:00</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-fill" id="prog-fill"></div></div>
+  <div class="vocab-area">
+    <div class="set-row">
+      <span class="set-label" id="set-label-area">IELTS Cambridge 20</span>
+      <span class="word-counter" id="word-counter">1 / 400</span>
+    </div>
+    <div class="vocab-card" id="vocab-card">
+      <div class="vc-head">
+        <div class="vc-meta">
+          <span class="vc-num" id="vc-num">1</span>
+          <span class="vc-set" id="vc-set">IELTS C20</span>
+        </div>
+        <div class="vc-word" id="vc-word"></div>
+        <div class="vc-ipa" id="vc-ipa" style="display:none"></div>
+      </div>
+      <div class="vc-body">
+        <div class="vc-body-label">Write the translation:</div>
+        <textarea class="write-input" id="write-input"
+          placeholder="Type your O'zbekcha translation before checking..."
+          rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        <div class="answer-reveal" id="answer-reveal">
+          <div class="ar-label">Correct Translation</div>
+          <div class="ar-rows" id="ar-rows"></div>
+        </div>
+      </div>
+      <div class="vc-foot">
+        <div class="foot-check" id="foot-check">
+          <button class="btn-check" id="btn-check" disabled onclick="checkAnswer()">Check Answer</button>
+          <button class="btn-skip" onclick="skipWord()">Skip</button>
+        </div>
+        <div class="foot-judge" id="foot-judge">
+          <button class="btn-dk" onclick="markWord(false)">✗ Didn't Know</button>
+          <button class="btn-know" onclick="markWord(true)">✓ I Knew It</button>
+        </div>
+      </div>
+    </div>
+    <div class="kb-row">
+      <div class="kb-hint"><span class="kbd">Tab</span> show answer</div>
+      <div class="kb-hint"><span class="kbd">&gt;</span> I know</div>
+      <div class="kb-hint"><span class="kbd">&lt;</span> don't know</div>
+      <div class="kb-hint"><span class="kbd">1</span> skip</div>
+    </div>
+    <div class="submit-wrap">
+      <button class="btn-submit" id="submit-btn">Submit Session</button>
+    </div>
+  </div>
+</div>
+
+<div id="result-screen"><div class="res-card">
+  <div class="res-header">
+    <div class="res-brand">EDUNEST ACADEMY</div>
+    <div class="res-sub">IELTS Cambridge 20 — Results | Teacher Toxirov</div>
+  </div>
+  <div class="res-body">
+    <div class="success-msg" id="success-msg">✓ Results downloaded automatically.</div>
+    <div class="res-meta">
+      <div class="meta-item">👤 <strong id="r-name">—</strong></div>
+      <div class="meta-item">📚 <strong>IELTS Cambridge 20</strong></div>
+      <div class="meta-item">📅 <strong id="r-date">—</strong></div>
+      <div class="meta-item">⏱ <strong id="r-time">—</strong></div>
+    </div>
+    <div class="ans-wrap">
+      <div class="ans-hdr">Word Results — IELTS Cambridge 20</div>
+      <div id="ans-list"></div>
+    </div>
+    <div class="res-actions">
+      <button class="btn-copy" id="copy-btn">📋 Copy Results</button>
+      <button class="btn-pdf" id="pdf-btn">⬇ Download PDF</button>
+      <a href="https://t.me/toxirov_teacher" target="_blank" class="btn-contact">✈ Contact Teacher</a>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const SET_TITLE='IELTS Cambridge 20';
+const SET_LABEL='IELTS C20';
+
+const WORDS=[
+  // PART 1 — TOP 50
+  {eng:'predator',ipa:'/ˈpredətər/',uzb:'yirtqich hayvon'},
+  {eng:'threat',ipa:'/θret/',uzb:'tahdid, xavf'},
+  {eng:'survival',ipa:'/sərˈvaɪvəl/',uzb:'omon qolish'},
+  {eng:'vulnerable',ipa:'/ˈvʌlnərəbəl/',uzb:'himoyasiz, zaif'},
+  {eng:'adaptation',ipa:'/ˌædæpˈteɪʃən/',uzb:'moslashish'},
+  {eng:'innovation',ipa:'/ˌɪnəˈveɪʃən/',uzb:'yangilik, innovatsiya'},
+  {eng:'restoration',ipa:'/ˌrestəˈreɪʃən/',uzb:'qayta tiklash'},
+  {eng:'decline',ipa:'/dɪˈklaɪn/',uzb:'kamayish, pasayish'},
+  {eng:'conservation',ipa:'/ˌkɑːnsərˈveɪʃən/',uzb:'tabiatni muhofaza qilish'},
+  {eng:'extinction',ipa:'/ɪkˈstɪŋkʃən/',uzb:"yo'q bo'lib ketish"},
+  {eng:'habitat',ipa:'/ˈhæbɪtæt/',uzb:'yashash muhiti'},
+  {eng:'deplete',ipa:'/dɪˈpliːt/',uzb:'tugatmoq, kamaytirmoq'},
+  {eng:'eradicate',ipa:'/ɪˈrædɪkeɪt/',uzb:"butunlay yo'q qilmoq"},
+  {eng:'succumb',ipa:'/səˈkʌm/',uzb:'berilmoq, chidamaslik'},
+  {eng:'resistant',ipa:'/rɪˈzɪstənt/',uzb:'chidamli, bardoshli'},
+  {eng:'trigger',ipa:"/ˈtrɪɡər/",uzb:"qo'zg'atmoq, sabab bo'lmoq"},
+  {eng:'enhance',ipa:'/ɪnˈhæns/',uzb:'yaxshilamoq, oshirmoq'},
+  {eng:'exacerbate',ipa:'/ɪɡˈzæsərbeɪt/',uzb:'yomonlashtirmoq, kuchaytirmoq'},
+  {eng:'mitigate',ipa:'/ˈmɪtɪɡeɪt/',uzb:'yumshatmoq, engillashtirmoq'},
+  {eng:'sustainable',ipa:'/səˈsteɪnəbəl/',uzb:'barqaror'},
+  {eng:'ecological',ipa:'/ˌiːkəˈlɑːdʒɪkəl/',uzb:'ekologik'},
+  {eng:'physiological',ipa:'/ˌfɪziəˈlɑːdʒɪkəl/',uzb:'fiziologik'},
+  {eng:'neural',ipa:'/ˈnʊrəl/',uzb:'nervga oid, asabiy'},
+  {eng:'cortisol',ipa:'/ˈkɔːrtɪzɒl/',uzb:'kortizol (stress gormoni)'},
+  {eng:'perceived',ipa:'/pərˈsiːvd/',uzb:'sezilgan, his qilingan'},
+  {eng:'vigilant',ipa:'/ˈvɪdʒɪlənt/',uzb:'hushyor, sergak'},
+  {eng:'contagious',ipa:'/kənˈteɪdʒəs/',uzb:'yuqumli'},
+  {eng:'justified',ipa:'/ˈdʒʌstɪfaɪd/',uzb:'asosli, oqlamali'},
+  {eng:'discretion',ipa:'/dɪˈskreʃən/',uzb:'ixtiyor, erkin qaror'},
+  {eng:'consensus',ipa:'/kənˈsensəs/',uzb:'umumiy fikr, konsensus'},
+  {eng:'pedantic',ipa:'/pɪˈdæntɪk/',uzb:'haddan ziyod aniq'},
+  {eng:'analogous',ipa:'/əˈnæləɡəs/',uzb:"o'xshash"},
+  {eng:'dubious',ipa:'/ˈduːbiəs/',uzb:'shubhali'},
+  {eng:'autonomous',ipa:'/ɔːˈtɑːnəməs/',uzb:'mustaqil'},
+  {eng:'colonisation',ipa:'/ˌkɑːlənəˈzeɪʃən/',uzb:'mustamlaka qilish'},
+  {eng:'terraforming',ipa:"/ˈterəfɔːrmɪŋ/",uzb:"sayyora muhitini o'zgartirish"},
+  {eng:'fabrication',ipa:'/ˌfæbrɪˈkeɪʃən/',uzb:'yasash, ishlab chiqarish'},
+  {eng:'intrinsic',ipa:'/ɪnˈtrɪnsɪk/',uzb:"o'ziga xos, ichki"},
+  {eng:'personify',ipa:'/pərˈsɑːnɪfaɪ/',uzb:'jonlantirmoq, inson xususiyati berish'},
+  {eng:'deterioration',ipa:'/dɪˌtɪriəˈreɪʃən/',uzb:'yomonlashish'},
+  {eng:'palatable',ipa:"/ˈpælətəbəl/",uzb:"ta'mi yaxshi, yoqimli"},
+  {eng:'aesthetic',ipa:'/esˈθetɪk/',uzb:"estetik, go'zallik bilan bog'liq"},
+  {eng:'subtle',ipa:'/ˈsʌtəl/',uzb:'nozik, sezilmas'},
+  {eng:'nuance',ipa:'/ˈnuːɑːns/',uzb:'nozik farq'},
+  {eng:'solitude',ipa:'/ˈsɑːlɪtuːd/',uzb:"yolg'izlik"},
+  {eng:'herbivore',ipa:'/ˈhɜːrbɪvɔːr/',uzb:"o'txo'r hayvon"},
+  {eng:'omnivorous',ipa:'/ɑːmˈnɪvərəs/',uzb:'hamma narsa yeydigan'},
+  {eng:'buoyancy',ipa:'/ˈbɔɪənsi/',uzb:'suzish qobiliyati'},
+  {eng:'entanglement',ipa:'/ɪnˈtæŋɡəlmənt/',uzb:'chigallashish, ilinib qolish'},
+  {eng:'chronically',ipa:'/ˈkrɑːnɪkli/',uzb:'surunkali ravishda'},
+  // PART 2 — CAUSE & EFFECT
+  {eng:'lead to',ipa:'/liːd tuː/',uzb:'olib kelmoq'},
+  {eng:'result in',ipa:'/rɪˈzʌlt ɪn/',uzb:"natijasida bo'lmoq"},
+  {eng:'cause',ipa:'/kɔːz/',uzb:"sabab bo'lmoq"},
+  {eng:'give rise to',ipa:'/ɡɪv raɪz tuː/',uzb:'keltirib chiqarmoq'},
+  {eng:'due to',ipa:'/duː tuː/',uzb:'tufayli, sababli'},
+  {eng:'because of',ipa:'/bɪˈkɔːz əv/',uzb:'sababli'},
+  {eng:'owing to',ipa:'/ˈoʊɪŋ tuː/',uzb:'tufayli'},
+  {eng:'as a result of',ipa:'/æz ə rɪˈzʌlt əv/',uzb:'natijasida'},
+  {eng:'accelerate',ipa:'/əkˈseləreɪt/',uzb:'tezlashtirmoq'},
+  {eng:'speed up',ipa:'/spiːd ʌp/',uzb:'tezlatmoq'},
+  {eng:'increase rate',ipa:'/ɪnˈkriːs reɪt/',uzb:'tezlikni oshirmoq'},
+  {eng:'prompt',ipa:'/prɑːmpt/',uzb:"undamoq, sabab bo'lmoq"},
+  {eng:'worsen',ipa:'/ˈwɜːrsən/',uzb:'yomonlashtirmoq'},
+  // PART 3 — CHANGE & DIFFERENCE
+  {eng:'alter',ipa:"/ˈɔːltər/",uzb:"o'zgartirmoq"},
+  {eng:'change',ipa:'/tʃeɪndʒ/',uzb:"o'zgartirmoq"},
+  {eng:'modify',ipa:"/ˈmɑːdɪfaɪ/",uzb:"tuzatmoq, o'zgartirmoq"},
+  {eng:'adjust',ipa:'/əˈdʒʌst/',uzb:'moslashtirmoq'},
+  {eng:'shift',ipa:'/ʃɪft/',uzb:"siljimoq, o'zgarmoq"},
+  {eng:'transform',ipa:'/trænsˈfɔːrm/',uzb:"butunlay o'zgartirmoq"},
+  {eng:'convert',ipa:'/kənˈvɜːrt/',uzb:'aylantirmoq'},
+  {eng:'distinguish',ipa:'/dɪˈstɪŋɡwɪʃ/',uzb:'farqlamoq'},
+  {eng:'differentiate',ipa:'/ˌdɪfəˈrenʃieɪt/',uzb:"farqini aniqlamoq"},
+  {eng:'contrast',ipa:'/ˈkɑːntræst/',uzb:"qarama-qarshi qo'ymoq"},
+  // PART 4 — DIFFICULTY & PROBLEM
+  {eng:'obstacle',ipa:"/ˈɑːbstəkəl/",uzb:"to'siq"},
+  {eng:'barrier',ipa:"/ˈbæriər/",uzb:"to'siq, devor"},
+  {eng:'challenge',ipa:'/ˈtʃælɪndʒ/',uzb:'qiyinchilik, sinov'},
+  {eng:'adverse',ipa:'/ˈædvɜːrs/',uzb:'salbiy, noqulay'},
+  {eng:'negative',ipa:'/ˈneɡətɪv/',uzb:'salbiy'},
+  {eng:'unfavourable',ipa:'/ʌnˈfeɪvərəbəl/',uzb:'noqulay, yomon'},
+  {eng:'harmful',ipa:'/ˈhɑːrmfəl/',uzb:'zararli'},
+  {eng:'critical',ipa:'/ˈkrɪtɪkəl/',uzb:'tanqidiy, muhim'},
+  {eng:'crucial',ipa:'/ˈkruːʃəl/',uzb:'hal qiluvchi, muhim'},
+  {eng:'vital',ipa:'/ˈvaɪtəl/',uzb:'hayotiy muhim'},
+  {eng:'acute',ipa:"/əˈkjuːt/",uzb:"keskin, o'tkir"},
+  {eng:'severe',ipa:'/sɪˈvɪr/',uzb:"og'ir, qattiq"},
+  {eng:'intense',ipa:'/ɪnˈtens/',uzb:'kuchli, shiddatli'},
+  {eng:'susceptible',ipa:'/səˈseptəbəl/',uzb:"moyil, tez ta'sirlanadigan"},
+  // PART 5 — TIME & SEQUENCE
+  {eng:'subsequent',ipa:'/ˈsʌbsɪkwənt/',uzb:'keyingi'},
+  {eng:'following',ipa:"/ˈfɑːloʊɪŋ/",uzb:'quyidagi, keyingi'},
+  {eng:'later',ipa:"/ˈleɪtər/",uzb:'keyinroq'},
+  {eng:'prior',ipa:"/ˈpraɪər/",uzb:'oldingi'},
+  {eng:'earlier',ipa:"/ˈɜːrliər/",uzb:'ertaroq'},
+  {eng:'previous',ipa:"/ˈpriːviəs/",uzb:'avvalgi'},
+  {eng:'eventually',ipa:'/ɪˈventʃuəli/',uzb:'oxir-oqibat'},
+  {eng:'finally',ipa:'/ˈfaɪnəli/',uzb:'nihoyat'},
+  {eng:'ultimately',ipa:'/ˈʌltɪmətli/',uzb:'pirovardida'},
+  {eng:'initially',ipa:'/ɪˈnɪʃəli/',uzb:'dastlab'},
+  {eng:'originally',ipa:'/əˈrɪdʒənəli/',uzb:'asli, dastlab'},
+  {eng:'prolonged',ipa:'/prəˈlɔːŋd/',uzb:'uzoq davom etgan'},
+  // PART 6 — EVALUATION & JUDGEMENT
+  {eng:'assess',ipa:'/əˈses/',uzb:'baholamoq'},
+  {eng:'evaluate',ipa:'/ɪˈvæljueɪt/',uzb:'baholamoq'},
+  {eng:'judge',ipa:'/dʒʌdʒ/',uzb:'hukm qilmoq, baholamoq'},
+  {eng:'measure',ipa:"/ˈmeʒər/",uzb:"o'lchamoq"},
+  {eng:'estimate',ipa:'/ˈestɪmeɪt/',uzb:'taxmin qilmoq'},
+  {eng:'approximate',ipa:'/əˈprɑːksɪmət/',uzb:'taxminan'},
+  {eng:'perceive',ipa:'/pərˈsiːv/',uzb:'tushunmoq, his qilmoq'},
+  {eng:'consider',ipa:"/kənˈsɪdər/",uzb:"hisobga olmoq, o'ylamoq"},
+  {eng:'regard',ipa:'/rɪˈɡɑːrd/',uzb:'hisoblamoq'},
+  {eng:'assume',ipa:"/əˈsuːm/",uzb:'taxmin qilmoq, faraz qilmoq'},
+  {eng:'confirm',ipa:"/kənˈfɜːrm/",uzb:'tasdiqlamoq'},
+  {eng:'verify',ipa:"/ˈverɪfaɪ/",uzb:'tekshirmoq, tasdiqlamoq'},
+  // PART 7 — SIZE & QUANTITY
+  {eng:'majority',ipa:"/məˈdʒɔːrəti/",uzb:"ko'pchilik"},
+  {eng:'most',ipa:'/moʊst/',uzb:"eng ko'p"},
+  {eng:'minority',ipa:'/maɪˈnɔːrəti/',uzb:'ozchilik'},
+  {eng:'substantial',ipa:'/səbˈstænʃəl/',uzb:'katta, muhim'},
+  {eng:'considerable',ipa:"/kənˈsɪdərəbəl/",uzb:'ancha katta'},
+  {eng:'minimal',ipa:"/ˈmɪnɪməl/",uzb:'minimal, eng kichik'},
+  {eng:'abundant',ipa:"/əˈbʌndənt/",uzb:"mo'l-ko'l"},
+  {eng:'plentiful',ipa:"/ˈplentɪfəl/",uzb:"serob, ko'p"},
+  // PART 8 — KAKAPO PASSAGE
+  {eng:'nocturnal',ipa:"/nɑːkˈtɜːrnəl/",uzb:'tungi'},
+  {eng:'flightless',ipa:"/ˈflaɪtləs/",uzb:'ucha olmaydigan'},
+  {eng:'solitary',ipa:"/ˈsɑːlɪteri/",uzb:'yakka holda yashaydigan'},
+  {eng:'forage',ipa:"/ˈfɔːrɪdʒ/",uzb:'ozuqa qidirmoq'},
+  {eng:'incubate',ipa:"/ˈɪŋkjubeɪt/",uzb:'tuxum bosmoq'},
+  {eng:'evacuate',ipa:"/ɪˈvækjueɪt/",uzb:"ko'chirmoq, bo'shatmoq"},
+  {eng:'mortality',ipa:"/mɔːrˈtæləti/",uzb:"o'lim darajasi"},
+  {eng:'offset',ipa:"/ˈɔːfset/",uzb:'qoplamoq, muvozanatlamoq'},
+  {eng:'stakeholder',ipa:"/ˈsteɪkhoʊldər/",uzb:'manfaatdor tomon'},
+  {eng:'critically endangered',ipa:"/ˈkrɪtɪkli ɪnˈdeɪndʒərd/",uzb:'jiddiy xavf ostida'},
+  {eng:'home range',ipa:"/hoʊm reɪndʒ/",uzb:'yashash hududi'},
+  {eng:'chick-rearing',ipa:"/tʃɪk ˈrɪrɪŋ/",uzb:"jo'ja boqish"},
+  {eng:'colonists',ipa:"/ˈkɑːlənɪsts/",uzb:'mustamlakachilar'},
+  {eng:'prey',ipa:"/preɪ/",uzb:"o'lja"},
+  {eng:'sanctuary',ipa:"/ˈsæŋktʃueri/",uzb:"qo'riqxona"},
+  // PART 9 — STRESS & JUDGEMENT
+  {eng:'weigh up',ipa:"/weɪ ʌp/",uzb:"o'ylab ko'rmoq, solishtirmoq"},
+  {eng:'hectic',ipa:"/ˈhektɪk/",uzb:'juda band, olomon'},
+  {eng:'hyper-vigilant',ipa:"/ˈhaɪpər ˈvɪdʒɪlənt/",uzb:"o'ta hushyor"},
+  {eng:'spike',ipa:"/spaɪk/",uzb:"keskin ko'tarilmoq"},
+  {eng:'clinical depression',ipa:"/ˈklɪnɪkəl dɪˈpreʃən/",uzb:'klinik depressiya'},
+  {eng:'conscientious',ipa:"/ˌkɑːnʃiˈenʃəs/",uzb:"vijdonli, mas'uliyatli"},
+  {eng:'adverse event',ipa:"/ˈædvɜːrs ɪˈvent/",uzb:'salbiy hodisa'},
+  {eng:'card fraud',ipa:"/kɑːrd frɔːd/",uzb:'karta firibgarligi'},
+  {eng:'cortisol level',ipa:"/ˈkɔːrtɪzɒl ˈlevəl/",uzb:'kortizol darajasi'},
+  {eng:'neural signal',ipa:"/ˈnʊrəl ˈsɪɡnəl/",uzb:'asab signali'},
+  {eng:'famished predators',ipa:"/ˈfæmɪʃt ˈpredətərz/",uzb:'och yirtqichlar'},
+  {eng:'collective fear',ipa:"/kəˈlektɪv fɪr/",uzb:"jamoaviy qo'rquv"},
+  {eng:'unjustified',ipa:"/ʌnˈdʒʌstɪfaɪd/",uzb:'asossiz'},
+  {eng:'agents of change',ipa:"/ˈeɪdʒənts əv tʃeɪndʒ/",uzb:"o'zgarish agentlari"},
+  // PART 10 — CORAL REEFS
+  {eng:'invertebrate',ipa:"/ɪnˈvɜːrtɪbrət/",uzb:'umurtqasiz hayvon'},
+  {eng:'polyp',ipa:"/ˈpɑːlɪp/",uzb:'polip (mayjon hayvon)'},
+  {eng:'symbiotic',ipa:"/ˌsɪmbaɪˈɑːtɪk/",uzb:"simbiotik, o'zaro foydali"},
+  {eng:'thermal stress',ipa:"/ˈθɜːrməl stres/",uzb:'issiqlik stressi'},
+  {eng:'bleaching',ipa:"/ˈbliːtʃɪŋ/",uzb:'oqarish, rangsizlanish'},
+  {eng:'acidification',ipa:"/əˌsɪdɪfɪˈkeɪʃən/",uzb:'kislotalanish'},
+  {eng:'deoxygenation',ipa:"/diːˌɑːksɪdʒɪˈneɪʃən/",uzb:'kislorodsizlanish'},
+  {eng:'spawn',ipa:"/spɔːn/",uzb:"tuxum qo'ymoq"},
+  {eng:'blighted',ipa:"/ˈblaɪtɪd/",uzb:"buzilgan, vayron bo'lgan"},
+  {eng:'conservationist',ipa:"/ˌkɑːnsərˈveɪʃənɪst/",uzb:'tabiat muhofazachisi'},
+  {eng:'minuscule',ipa:"/ˈmɪnɪskjuːl/",uzb:'juda kichik'},
+  {eng:'tentacles',ipa:"/ˈtentəkəlz/",uzb:'chodirlar'},
+  {eng:'photosynthesis',ipa:"/ˌfoʊtəˈsɪnθəsɪs/",uzb:'fotosintez'},
+  {eng:'majestic',ipa:"/məˈdʒestɪk/",uzb:"ulug'vor"},
+  {eng:'harsh conditions',ipa:"/hɑːrʃ kənˈdɪʃənz/",uzb:"og'ir sharoitlar"},
+  // PART 11 — LIVESTOCK GUARD DOGS
+  {eng:'livestock',ipa:"/ˈlaɪvstɑːk/",uzb:'chorva mollari'},
+  {eng:'exterminate',ipa:"/ɪkˈstɜːrmɪneɪt/",uzb:"butunlay yo'q qilmoq"},
+  {eng:'revival',ipa:"/rɪˈvaɪvəl/",uzb:'qayta tiklanish'},
+  {eng:'fluffy',ipa:"/ˈflʌfi/",uzb:'mayin, yumshoq'},
+  {eng:'predation',ipa:"/prɪˈdeɪʃən/",uzb:'yirtqichlik'},
+  {eng:'tolerant',ipa:"/ˈtɑːlərənt/",uzb:'chidamli, bardoshli'},
+  {eng:'displacement',ipa:"/dɪsˈpleɪsmənt/",uzb:"boshqa joyga ko'chish"},
+  {eng:'unintended',ipa:"/ˌʌnɪnˈtendɪd/",uzb:"mo'ljallanmagan"},
+  {eng:'ecological effect',ipa:"/ˌiːkəˈlɑːdʒɪkəl ɪˈfekt/",uzb:"ekologik ta'sir"},
+  {eng:'harmonious',ipa:"/hɑːrˈmoʊniəs/",uzb:'tinch, hamjihat'},
+  {eng:'shepherd',ipa:"/ˈʃepərd/",uzb:"cho'pon"},
+  {eng:'rancher',ipa:"/ˈræntʃər/",uzb:'rancho egasi'},
+  {eng:'displace',ipa:"/dɪsˈpleɪs/",uzb:'siqib chiqarmoq'},
+  {eng:'unintended consequences',ipa:"/ˌʌnɪnˈtendɪd ˈkɑːnsəkwensɪz/",uzb:'kutilmagan oqibatlar'},
+  {eng:'biodiversity',ipa:"/ˌbaɪoʊdaɪˈvɜːrsəti/",uzb:'biologik xilma-xillik'},
+  // PART 12 — MANATEES
+  {eng:'aquatic',ipa:"/əˈkwætɪk/",uzb:'suvda yashaydigan'},
+  {eng:'propulsion',ipa:"/prəˈpʌlʃən/",uzb:'harakatga keltirish'},
+  {eng:'molars',ipa:"/ˈmoʊlərz/",uzb:"jag' tishlari"},
+  {eng:'abrasive',ipa:"/əˈbreɪsɪv/",uzb:'sirtini yeydigan'},
+  {eng:'ambient',ipa:"/ˈæmbiənt/",uzb:'atrof-muhit (harorati)'},
+  {eng:'incidental capture',ipa:"/ˌɪnsɪˈdentəl ˈkæptʃər/",uzb:'tasodifiy tutilish'},
+  {eng:'flippers',ipa:"/ˈflɪpərz/",uzb:'suzgich qanotlar'},
+  {eng:'diaphragm',ipa:"/ˈdaɪəfræm/",uzb:'diafragma'},
+  {eng:'subspecies',ipa:"/ˈsʌbspiːʃiːz/",uzb:'kenja tur'},
+  {eng:'vulnerable species',ipa:"/ˈvʌlnərəbəl ˈspiːʃiːz/",uzb:'zaif tur'},
+  {eng:'boat strikes',ipa:"/boʊt straɪks/",uzb:'qayiq urilishi'},
+  {eng:'legislation',ipa:"/ˌledʒɪsˈleɪʃən/",uzb:'qonunchilik'},
+  // PART 13 — PROCRASTINATION
+  {eng:'berate',ipa:"/bɪˈreɪt/",uzb:'tanbeh bermoq, koyimoq'},
+  {eng:'chronic',ipa:"/ˈkrɑːnɪk/",uzb:'surunkali'},
+  {eng:'self-esteem',ipa:"/self ɪˈstiːm/",uzb:"o'z qadr-qimmati"},
+  {eng:'perfectionist',ipa:"/pərˈfekʃənɪst/",uzb:'mukammallik talab qiluvchi'},
+  {eng:'condition',ipa:"/kənˈdɪʃən/",uzb:"shartlamoq, o'rgatmoq"},
+  {eng:'fraudulent',ipa:"/ˈfrɔːdʒələnt/",uzb:'firibgar'},
+  {eng:'correlate',ipa:"/ˈkɔːrəleɪt/",uzb:"bog'liq bo'lmoq"},
+  {eng:'vicious cycle',ipa:"/ˈvɪʃəs ˈsaɪkəl/",uzb:'ayovsiz doira'},
+  {eng:'compassion',ipa:"/kəmˈpæʃən/",uzb:'rahm-shafqat'},
+  {eng:'put off',ipa:"/pʊt ɔːf/",uzb:'kechiktirmoq'},
+  {eng:'mood management',ipa:"/muːd ˈmænɪdʒmənt/",uzb:'kayfiyatni boshqarish'},
+  {eng:'emotion regulation',ipa:"/ɪˈmoʊʃən ˌreɡjəˈleɪʃən/",uzb:'hissiyotlarni boshqarish'},
+  {eng:'procrastinator',ipa:"/prəˈkræstɪneɪtər/",uzb:'kechiktiruvchi odam'},
+  {eng:'plagiarism',ipa:"/ˈpleɪdʒərɪzəm/",uzb:'plagiat'},
+  {eng:'employment stability',ipa:"/ɪmˈplɔɪmənt stəˈbɪləti/",uzb:'ish barqarorligi'},
+  // PART 14 — ROBOT UMPIRES
+  {eng:'contraption',ipa:"/kənˈtræpʃən/",uzb:"g'alati asbob"},
+  {eng:'heckling',ipa:"/ˈhekəlɪŋ/",uzb:'baland ovozda tanqid qilish'},
+  {eng:'pedantic',ipa:'/pɪˈdæntɪk/',uzb:'haddan ziyod aniq'},
+  {eng:'algorithm',ipa:"/ˈælɡərɪðəm/",uzb:'algoritm'},
+  {eng:'dissenting',ipa:"/dɪˈsentɪŋ/",uzb:'qarshi fikr bildiruvchi'},
+  {eng:'feasible',ipa:"/ˈfiːzəbəl/",uzb:'amalga oshirish mumkin'},
+  {eng:'umpire',ipa:"/ˈʌmpaɪər/",uzb:'hakam (beysbol)'},
+  {eng:'strike zone',ipa:"/straɪk zoʊn/",uzb:'zarba zonasi'},
+  {eng:'automated',ipa:"/ˈɔːtəmeɪtɪd/",uzb:'avtomatlashtirilgan'},
+  {eng:'missile-tracking',ipa:"/ˈmɪsəl ˈtrækɪŋ/",uzb:'raketani kuzatish'},
+  {eng:'unforgiving',ipa:"/ˌʌnfərˈɡɪvɪŋ/",uzb:'kechirmaydigan, qattiq'},
+  {eng:'legalistic',ipa:"/ˌliːɡəˈlɪstɪk/",uzb:'qonuniyatchilikka asoslangan'},
+  // PART 15 — GEORGIA O'KEEFFE
+  {eng:'finesse',ipa:"/fɪˈnes/",uzb:'mahorat, noziklik'},
+  {eng:'avant-garde',ipa:"/əˌvɑːntˈɡɑːrd/",uzb:"ilg'or, yangicha"},
+  {eng:'botanical',ipa:"/bəˈtænɪkəl/",uzb:"botanik, o'simliklarga oid"},
+  {eng:'magnified',ipa:"/ˈmæɡnɪfaɪd/",uzb:'kattalashtirilgan'},
+  {eng:'rugged terrain',ipa:"/ˈrʌɡɪd təˈreɪn/",uzb:"qo'pol er"},
+  {eng:'convex',ipa:"/ˈkɑːnveks/",uzb:'qavariq'},
+  {eng:'concave',ipa:"/kɑːnˈkeɪv/",uzb:'botiq'},
+  {eng:'mural',ipa:"/ˈmjʊrəl/",uzb:'devoriy rasm'},
+  {eng:'legacy',ipa:"/ˈleɡəsi/",uzb:'meros'},
+  {eng:'abstract',ipa:"/æbˈstrækt/",uzb:'mavhum'},
+  {eng:'charcoal',ipa:"/ˈtʃɑːrkoʊl/",uzb:"ko'mir (rasm materiali)"},
+  {eng:'innovative',ipa:"/ˈɪnəveɪtɪv/",uzb:'innovatsion'},
+  {eng:'modernist',ipa:"/ˈmɑːdərnɪst/",uzb:'modernistik'},
+  {eng:'sun-bleached',ipa:"/sʌn bliːtʃt/",uzb:'quyoshda oqartirilgan'},
+  {eng:'patio',ipa:"/ˈpætioʊ/",uzb:'hovli, ayvon'},
+  // PART 16 — FROZEN FOOD
+  {eng:'preserve',ipa:"/prɪˈzɜːrv/",uzb:'saqlamoq, konservalamoq'},
+  {eng:'moisture',ipa:"/ˈmɔɪstʃər/",uzb:'namlik'},
+  {eng:'nutritional value',ipa:"/nuːˈtrɪʃənəl ˈvæljuː/",uzb:'ozuqa qiymati'},
+  {eng:'aesthetic appeal',ipa:"/esˈθetɪk əˈpiːl/",uzb:'estetik joziba'},
+  {eng:'refrigeration',ipa:"/rɪˌfrɪdʒəˈreɪʃən/",uzb:'muzlatkich'},
+  {eng:'compressor',ipa:"/kəmˈpresər/",uzb:'kompressor'},
+  {eng:'condenser',ipa:"/kənˈdensər/",uzb:'kondensator'},
+  {eng:'evaporator',ipa:"/ɪˈvæpəreɪtər/",uzb:'evaporator'},
+  {eng:'deterioration',ipa:"/dɪˌtɪriəˈreɪʃən/",uzb:'yomonlashish'},
+  {eng:'palatable',ipa:"/ˈpælətəbəl/",uzb:'mazali, yoqimli'},
+  {eng:'indigenous',ipa:"/ɪnˈdɪdʒənəs/",uzb:'mahalliy'},
+  {eng:'cellophane',ipa:"/ˈseləfeɪn/",uzb:'sellofan'},
+  {eng:'munitions',ipa:"/mjuːˈnɪʃənz/",uzb:"o'q-dorilar"},
+  {eng:'rationed',ipa:"/ˈræʃənd/",uzb:'cheklangan miqdorda berilgan'},
+  {eng:'turnover',ipa:"/ˈtɜːrnoʊvər/",uzb:'aylanma (pul)'},
+  // PART 17 — CLIMATE ADAPTATION
+  {eng:'breaching',ipa:"/briːtʃɪŋ/",uzb:"buzib o'tish"},
+  {eng:'seeping',ipa:"/ˈsiːpɪŋ/",uzb:'oqib chiqmoq, sizmoq'},
+  {eng:'elevation',ipa:"/ˌelɪˈveɪʃən/",uzb:"balandlikka ko'tarish"},
+  {eng:'stormwater management',ipa:"/ˈstɔːrmwɔːtər ˈmænɪdʒmənt/",uzb:"bo'ron suvini boshqarish"},
+  {eng:'coastal erosion',ipa:"/ˈkoʊstəl ɪˈroʊʒən/",uzb:"qirg'oq eroziyasi"},
+  {eng:'mangroves',ipa:"/ˈmæŋɡroʊvz/",uzb:'mangra daraxtlari'},
+  {eng:'permeable dams',ipa:"/ˈpɜːrmiəbəl dæmz/",uzb:"o'tkazuvchan to'g'onlar"},
+  {eng:'amphibious houses',ipa:"/æmˈfɪbiəs ˈhaʊzɪz/",uzb:'suvda ham yuradigan uylar'},
+  {eng:'retrofitting',ipa:"/ˈretroʊfɪtɪŋ/",uzb:"yangi texnologiya o'rnatish"},
+  {eng:'saline agriculture',ipa:"/ˈseɪliːn ˈæɡrɪkʌltʃər/",uzb:"sho'r yerlarda dehqonchilik"},
+  {eng:'cool pavement',ipa:"/kuːl ˈpeɪvmənt/",uzb:'sovuq qoplama'},
+  {eng:'Geographic Information System',ipa:"/ˌdʒiːəˈɡræfɪk ˌɪnfərˈmeɪʃən ˈsɪstəm/",uzb:'Geografik Axborot Tizimi'},
+  // PART 18 — ROBOTS AND US
+  {eng:'colonise',ipa:"/ˈkɑːlənaɪz/",uzb:'mustamlaka qilmoq'},
+  {eng:'terraforming',ipa:"/ˈterəfɔːrmɪŋ/",uzb:"sayyora muhitini o'zgartirish"},
+  {eng:'benign',ipa:"/bɪˈnaɪn/",uzb:'yaxshi, zararsiz'},
+  {eng:'analogous',ipa:'/əˈnæləɡəs/',uzb:"o'xshash"},
+  {eng:'dubious',ipa:'/ˈduːbiəs/',uzb:'shubhali'},
+  {eng:'outstrip',ipa:"/aʊtˈstrɪp/",uzb:"o'zib ketmoq"},
+  {eng:'personify',ipa:'/pərˈsɑːnɪfaɪ/',uzb:'jonlantirmoq'},
+  {eng:'autonomous',ipa:'/ɔːˈtɑːnəməs/',uzb:'mustaqil'},
+  {eng:'idiot savant',ipa:"/ˈɪdiət sæˈvɑːnt/",uzb:"bir sohada a'lo, ammo boshqa sohada zaif"},
+  {eng:'dystopian',ipa:"/dɪsˈtoʊpiən/",uzb:"distopik, qorong'u kelajak"},
+  {eng:'futurologist',ipa:"/ˌfjuːtʃəˈrɑːlədʒɪst/",uzb:'kelajakni bashorat qiluvchi'},
+  {eng:'singularity',ipa:"/ˌsɪŋɡjəˈlærəti/",uzb:"singulyarlik (robotlar o'z-o'zini takomillashtirish nuqtasi)"},
+  {eng:'malicious',ipa:"/məˈlɪʃəs/",uzb:'yomon niyatli'},
+  // PART 19 — ANSWER WORDS
+  {eng:'bulbs',ipa:'/bʌlbz/',uzb:"piyozchalar (o'simlik)"},
+  {eng:'soil',ipa:'/sɔɪl/',uzb:'tuproq'},
+  {eng:'feathers',ipa:"/ˈfeðərz/",uzb:'patlar'},
+  {eng:'deer',ipa:'/dɪr/',uzb:'kiyik'},
+  {eng:'funding',ipa:"/ˈfʌndɪŋ/",uzb:'moliyalashtirish'},
+  {eng:'stakeholders',ipa:"/ˈsteɪkhoʊldərz/",uzb:'manfaatdor tomonlar'},
+  {eng:'butter',ipa:"/ˈbʌtər/",uzb:"sariyog'"},
+  {eng:'meat',ipa:'/miːt/',uzb:"go'sht"},
+  {eng:'crystals',ipa:"/ˈkrɪstəlz/",uzb:'kristallar'},
+  {eng:'cellophane',ipa:"/ˈseləfeɪn/",uzb:'sellofan'},
+  {eng:'tin',ipa:'/tɪn/',uzb:'qalay (metall)'},
+  {eng:'refrigerator',ipa:"/rɪˈfrɪdʒəreɪtər/",uzb:'muzlatgich'},
+  {eng:'seagrasses',ipa:"/ˈsiːɡræsɪz/",uzb:"dengiz o'tlari"},
+  {eng:'lips',ipa:'/lɪps/',uzb:'lablar'},
+  {eng:'tail',ipa:'/teɪl/',uzb:'dum'},
+  {eng:'hairs',ipa:'/herz/',uzb:'tuklar'},
+  // PART 20 — HIGH-FREQUENCY VERBS
+  {eng:'to forage',ipa:"/tə ˈfɔːrɪdʒ/",uzb:'ozuqa qidirmoq'},
+  {eng:'to incubate',ipa:"/tə ˈɪŋkjubeɪt/",uzb:'tuxum bosmoq'},
+  {eng:'to evacuate',ipa:"/tə ɪˈvækjueɪt/",uzb:"ko'chirmoq"},
+  {eng:'to offset',ipa:"/tə ˈɔːfset/",uzb:'qoplamoq'},
+  {eng:'to weigh up',ipa:"/tə weɪ ʌp/",uzb:'solishtirmoq'},
+  {eng:'to spike',ipa:"/tə spaɪk/",uzb:"keskin ko'tarilmoq"},
+  {eng:'to exacerbate',ipa:"/tə ɪɡˈzæsərbeɪt/",uzb:'yomonlashtirmoq'},
+  {eng:'to mitigate',ipa:"/tə ˈmɪtɪɡeɪt/",uzb:'yumshatmoq'},
+  {eng:'to eradicate',ipa:"/tə ɪˈrædɪkeɪt/",uzb:"butunlay yo'q qilmoq"},
+  {eng:'to deplete',ipa:"/tə dɪˈpliːt/",uzb:'tugatmoq'},
+  {eng:'to succumb',ipa:"/tə səˈkʌm/",uzb:'berilmoq'},
+  {eng:'to trigger',ipa:"/tə ˈtrɪɡər/",uzb:"qo'zg'atmoq"},
+  {eng:'to enhance',ipa:"/tə ɪnˈhæns/",uzb:'yaxshilamoq'},
+  {eng:'to perceive',ipa:"/tə pərˈsiːv/",uzb:'his qilmoq'},
+  {eng:'to assess',ipa:"/tə əˈses/",uzb:'baholamoq'},
+  {eng:'to assume',ipa:"/tə əˈsuːm/",uzb:'taxmin qilmoq'},
+  {eng:'to confirm',ipa:"/tə kənˈfɜːrm/",uzb:'tasdiqlamoq'},
+  {eng:'to alter',ipa:"/tə ˈɔːltər/",uzb:"o'zgartirmoq"},
+  {eng:'to shift',ipa:"/tə ʃɪft/",uzb:'siljimoq'},
+  {eng:'to distinguish',ipa:"/tə dɪˈstɪŋɡwɪʃ/",uzb:'farqlamoq'},
+  // PART 21 — ADJECTIVES
+  {eng:'vulnerable',ipa:'/ˈvʌlnərəbəl/',uzb:'himoyasiz'},
+  {eng:'resistant',ipa:'/rɪˈzɪstənt/',uzb:'chidamli'},
+  {eng:'susceptible',ipa:'/səˈseptəbəl/',uzb:'moyil'},
+  {eng:'chronic',ipa:"/ˈkrɑːnɪk/",uzb:'surunkali'},
+  {eng:'acute',ipa:"/əˈkjuːt/",uzb:'keskin'},
+  {eng:'adverse',ipa:'/ˈædvɜːrs/',uzb:'salbiy'},
+  {eng:'substantial',ipa:'/səbˈstænʃəl/',uzb:'katta'},
+  {eng:'minimal',ipa:"/ˈmɪnɪməl/",uzb:'minimal'},
+  {eng:'abundant',ipa:"/əˈbʌndənt/",uzb:"mo'l"},
+  {eng:'nocturnal',ipa:"/nɑːkˈtɜːrnəl/",uzb:'tungi'},
+  {eng:'solitary',ipa:"/ˈsɑːlɪteri/",uzb:'yakka'},
+  {eng:'autonomous',ipa:'/ɔːˈtɑːnəməs/',uzb:'mustaqil'},
+  {eng:'dubious',ipa:'/ˈduːbiəs/',uzb:'shubhali'},
+  {eng:'contagious',ipa:'/kənˈteɪdʒəs/',uzb:'yuqumli'},
+  {eng:'conscientious',ipa:"/ˌkɑːnʃiˈenʃəs/",uzb:"mas'uliyatli"},
+  // PART 22 — NOUNS FOR ANSWERS
+  {eng:'habitat',ipa:'/ˈhæbɪtæt/',uzb:'yashash muhiti'},
+  {eng:'predator',ipa:'/ˈpredətər/',uzb:'yirtqich'},
+  {eng:'prey',ipa:"/preɪ/",uzb:"o'lja"},
+  {eng:'sanctuary',ipa:"/ˈsæŋktʃueri/",uzb:"qo'riqxona"},
+  {eng:'mortality',ipa:"/mɔːrˈtæləti/",uzb:"o'lim"},
+  {eng:'conservation',ipa:'/ˌkɑːnsərˈveɪʃən/',uzb:'muhofaza'},
+  {eng:'extinction',ipa:'/ɪkˈstɪŋkʃən/',uzb:"yo'q bo'lish"},
+  {eng:'restoration',ipa:'/ˌrestəˈreɪʃən/',uzb:'tiklash'},
+  {eng:'innovation',ipa:'/ˌɪnəˈveɪʃən/',uzb:'innovatsiya'},
+  {eng:'adaptation',ipa:'/ˌædæpˈteɪʃən/',uzb:'moslashish'},
+  {eng:'survival',ipa:'/sərˈvaɪvəl/',uzb:'omon qolish'},
+  {eng:'threat',ipa:'/θret/',uzb:'tahdid'},
+  {eng:'decline',ipa:'/dɪˈklaɪn/',uzb:'pasayish'},
+  {eng:'trigger',ipa:"/ˈtrɪɡər/",uzb:"qo'zg'atuvchi"},
+  {eng:'consensus',ipa:'/kənˈsensəs/',uzb:"umumiy fikr"},
+  // PART 23 — CONNECTORS
+  {eng:'however',ipa:"/haʊˈevər/",uzb:'ammo, biroq'},
+  {eng:'therefore',ipa:"/ˈðerfɔːr/",uzb:'shuning uchun'},
+  {eng:'consequently',ipa:"/ˈkɑːnsəkwentli/",uzb:'natijada'},
+  {eng:'nevertheless',ipa:"/ˌnevərðəˈles/",uzb:'shunga qaramay'},
+  {eng:'furthermore',ipa:"/ˈfɜːrðərmɔːr/",uzb:'bundan tashqari'},
+  {eng:'moreover',ipa:"/mɔːrˈoʊvər/",uzb:'qolaversa'},
+  {eng:'in addition',ipa:"/ɪn əˈdɪʃən/",uzb:"qo'shimcha ravishda"},
+  {eng:'for example',ipa:"/fɔːr ɪɡˈzæmpəl/",uzb:'masalan'},
+  {eng:'for instance',ipa:"/fɔːr ˈɪnstəns/",uzb:'masalan'},
+  {eng:'such as',ipa:'/sʌtʃ æz/',uzb:'kabi'},
+  {eng:'in contrast',ipa:"/ɪn ˈkɑːntræst/",uzb:'aksincha'},
+  {eng:'on the other hand',ipa:"/ɑːn ði ˈʌðər hænd/",uzb:'boshqa tomondan'},
+  {eng:'similarly',ipa:"/ˈsɪmələrli/",uzb:"shunga o'xshash"},
+  {eng:'in particular',ipa:"/ɪn pərˈtɪkjələr/",uzb:'ayniqsa'},
+  {eng:'as a result',ipa:"/æz ə rɪˈzʌlt/",uzb:'natijada'},
+  // PART 24 — QUESTION TYPE KEYWORDS
+  {eng:'statement',ipa:"/ˈsteɪtmənt/",uzb:'bayonot'},
+  {eng:'agrees with',ipa:"/əˈɡriːz wɪð/",uzb:'bilan mos keladi'},
+  {eng:'contradicts',ipa:"/ˌkɑːntrəˈdɪkts/",uzb:'zid keladi'},
+  {eng:'claims of the writer',ipa:"/kleɪmz əv ðə ˈraɪtər/",uzb:"yozuvchining da'volari"},
+  {eng:'reference to',ipa:"/ˈrefrəns tuː/",uzb:'havola'},
+  {eng:'description of',ipa:"/dɪˈskrɪpʃən əv/",uzb:'tavsifi'},
+  {eng:'example of',ipa:"/ɪɡˈzæmpəl əv/",uzb:'misoli'},
+  {eng:'comparison between',ipa:"/kəmˈpærɪsən bɪˈtwiːn/",uzb:"o'rtasidagi taqqoslash"},
+  {eng:'one word only',ipa:"/wʌn wɜːrd ˈoʊnli/",uzb:"faqat bitta so'z"},
+  {eng:'no more than two',ipa:"/noʊ mɔːr ðæn tuː/",uzb:'ikkitadan oshmasin'},
+  // PART 25 — BAND 7+ CRITICAL WORDS
+  {eng:'significant',ipa:"/sɪɡˈnɪfɪkənt/",uzb:'muhim, ahamiyatli'},
+  {eng:'substantial',ipa:'/səbˈstænʃəl/',uzb:'katta miqdordagi'},
+  {eng:'crucial',ipa:'/ˈkruːʃəl/',uzb:'hal qiluvchi'},
+  {eng:'critical',ipa:'/ˈkrɪtɪkəl/',uzb:'tanqidiy, muhim'},
+  {eng:'vital',ipa:'/ˈvaɪtəl/',uzb:'hayotiy muhim'},
+  {eng:'emerge',ipa:"/ɪˈmɜːrdʒ/",uzb:"paydo bo'lmoq"},
+  {eng:'establish',ipa:"/ɪˈstæblɪʃ/",uzb:"o'rnatmoq"},
+  {eng:'involve',ipa:"/ɪnˈvɑːlv/",uzb:'jalb qilmoq'},
+  {eng:'occur',ipa:"/əˈkɜːr/",uzb:"sodir bo'lmoq"},
+  {eng:'require',ipa:"/rɪˈkwaɪər/",uzb:'talab qilmoq'},
+  {eng:'respond',ipa:"/rɪˈspɑːnd/",uzb:'javob bermoq'},
+  {eng:'affect',ipa:"/əˈfekt/",uzb:"ta'sir qilmoq"},
+  {eng:'effect',ipa:"/ɪˈfekt/",uzb:"ta'sir (natija)"},
+  {eng:'benefit',ipa:"/ˈbenɪfɪt/",uzb:'foyda'},
+  {eng:'challenge',ipa:'/ˈtʃælɪndʒ/',uzb:'qiyinchilik'},
+  {eng:'issue',ipa:"/ˈɪʃuː/",uzb:'muammo'},
+  {eng:'factor',ipa:"/ˈfæktər/",uzb:'omil'},
+  {eng:'trend',ipa:'/trend/',uzb:'tendensiya'},
+  {eng:'pattern',ipa:"/ˈpætərn/",uzb:'naqsh, takrorlanuvchi holat'},
+  {eng:'feature',ipa:"/ˈfiːtʃər/",uzb:'xususiyat'},
+  {eng:'characteristic',ipa:"/ˌkerəktəˈrɪstɪk/",uzb:"o'ziga xos xususiyat"},
+  {eng:'approach',ipa:"/əˈproʊtʃ/",uzb:'yondashuv'},
+  {eng:'strategy',ipa:"/ˈstrætədʒi/",uzb:'strategiya'},
+  {eng:'method',ipa:"/ˈmeθəd/",uzb:'usul'},
+  {eng:'technique',ipa:"/tekˈniːk/",uzb:'texnika'},
+];
+
+let studentName='',secs=0,ticker=null,running=false,submitted=false,finalDate='';
+let deck=[],idx=0,knownAll=[],unkAll=[];
+let checked=false,answered=false;
+const results={};
+
+function $(id){return document.getElementById(id)}
+function sanitize(n){return n.replace(/[^a-zA-Z0-9]/g,'_')}
+function fmtTimer(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function fmtTime(s){return Math.floor(s/60)+'m '+(s%60)+'s'}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+$('name-inp').addEventListener('keydown',e=>{if(e.key==='Enter')startPractice()});
+$('start-btn').addEventListener('click',startPractice);
+function startPractice(){
+  const inp=$('name-inp');
+  if(!inp.value.trim()){$('name-err').style.display='block';return}
+  $('name-err').style.display='none';
+  studentName=inp.value.trim();
+  $('top-name').textContent=studentName;
+  $('welcome-screen').style.display='none';
+  $('practice-screen').style.display='flex';
+  deck=shuffle([...WORDS]);
+  idx=0;knownAll=[];unkAll=[];
+  startTimer();renderCard();
+}
+function startTimer(){if(running)return;running=true;ticker=setInterval(()=>{secs++;$('timer').textContent=fmtTimer(secs)},1000)}
+function stopTimer(){running=false;clearInterval(ticker)}
+
+function renderCard(){
+  const w=deck[idx];
+  checked=false;answered=false;
+  $('vc-num').textContent=idx+1;
+  $('vc-word').textContent=w.eng;
+  $('vc-set').textContent=SET_LABEL;
+  const ipaEl=$('vc-ipa');
+  if(w.ipa){ipaEl.textContent=w.ipa;ipaEl.style.display='block'}else{ipaEl.style.display='none'}
+  const wi=$('write-input');
+  wi.value='';wi.disabled=false;
+  $('ar-rows').innerHTML='';
+  $('answer-reveal').classList.remove('show');
+  $('vocab-card').classList.remove('answered');
+  $('foot-check').style.display='flex';
+  $('foot-judge').style.display='none';
+  $('btn-check').disabled=true;
+  $('prog-fill').style.width=Math.round((idx/deck.length)*100)+'%';
+  $('word-counter').textContent=`${idx+1} / ${deck.length}`;
+  setTimeout(()=>wi.focus(),60);
+  const vc=$('vocab-card');
+  vc.style.animation='none';
+  requestAnimationFrame(()=>{vc.style.animation='cardSlide .28s ease both'});
+}
+
+$('write-input').addEventListener('input',function(){
+  $('btn-check').disabled=this.value.trim().length===0;
+});
+
+function checkAnswer(){
+  if(checked)return;
+  const wi=$('write-input');
+  if(!wi.value.trim())return;
+  checked=true;wi.disabled=true;
+  const w=deck[idx];
+  $('ar-rows').innerHTML=`<div class="ar-row"><span class="ar-lang">UZB</span><span class="ar-text">${escHtml(w.uzb)}</span></div>`;
+  $('answer-reveal').classList.add('show');
+  $('foot-check').style.display='none';
+  $('foot-judge').style.display='flex';
+}
+
+function skipWord(){
+  if(checked||answered)return;
+  checked=true;$('write-input').disabled=true;
+  const w=deck[idx];
+  $('ar-rows').innerHTML=`<div class="ar-row"><span class="ar-lang">UZB</span><span class="ar-text">${escHtml(w.uzb)}</span></div>`;
+  $('answer-reveal').classList.add('show');
+  $('foot-check').style.display='none';
+  $('foot-judge').style.display='flex';
+}
+
+function markWord(knew){
+  if(answered||!checked)return;
+  answered=true;
+  const w=deck[idx];
+  const written=$('write-input').value.trim();
+  const status=knew?'k':'r';
+  results[idx]={word:w.eng,uzb:w.uzb||'',written,status};
+  if(knew)knownAll.push(w);else unkAll.push(w);
+  $('vocab-card').classList.add('answered');
+  setTimeout(()=>{idx++;if(idx>=deck.length)doSubmit();else renderCard();},380);
+}
+
+$('submit-btn').addEventListener('click',()=>$('submit-modal').classList.add('show'));
+$('modal-cancel').addEventListener('click',()=>$('submit-modal').classList.remove('show'));
+$('modal-yes').addEventListener('click',()=>{$('submit-modal').classList.remove('show');doSubmit()});
+
+function doSubmit(){
+  if(submitted)return;
+  submitted=true;stopTimer();finalDate=new Date().toISOString().slice(0,10);
+  setTimeout(()=>{dlHTML();setTimeout(()=>{genPDF();showResult()},650)},250);
+}
+
+function showResult(){
+  $('practice-screen').style.display='none';
+  $('result-screen').style.display='block';
+  $('r-name').textContent=studentName;
+  $('r-date').textContent=finalDate;
+  $('r-time').textContent=fmtTime(secs);
+  const list=$('ans-list');list.innerHTML='';
+  deck.forEach((w,i)=>{
+    const r=results[i];
+    const written=r?r.written:'(skipped)';
+    const status=r?r.status:'s';
+    const statusLabel=status==='k'?'Knew':status==='r'?'Missed':'Skipped';
+    list.innerHTML+=`<div class="ans-row"><span class="ans-word">${escHtml(w.eng)}</span><span class="ans-v ${written?'':'none'}">${escHtml(written)||'(skipped)'}</span><span class="ans-status ${status}">${statusLabel}</span></div>`;
+  });
+  $('success-msg').style.display='block';
+}
+
+$('copy-btn').addEventListener('click',()=>{
+  let t=`EDUNEST — ${SET_TITLE}\nStudent: ${studentName}\nDate: ${finalDate}\nTime: ${fmtTime(secs)}\n\n`;
+  deck.forEach((w,i)=>{const r=results[i];t+=`${w.eng}: ${r?r.written:'(skipped)'} [${r?r.status.toUpperCase():'S'}]\n`});
+  navigator.clipboard.writeText(t).then(()=>{const b=$('copy-btn');b.textContent='✓ Copied!';setTimeout(()=>b.textContent='📋 Copy Results',2000)});
+});
+
+function dlHTML(){
+  const rows=deck.map((w,i)=>{
+    const r=results[i],written=r?r.written:'(skipped)',status=r?r.status:'s';
+    const sc=status==='k'?'#22a55b':status==='r'?'#e63946':'#9ca3af';
+    const sl=status==='k'?'Knew':status==='r'?'Missed':'Skipped';
+    return `<tr><td style="font-family:serif;font-weight:700;padding:8px 16px;border-bottom:1px solid #f3f4f6;color:#111827;max-width:220px">${escHtml(w.eng)}</td><td style="font-family:monospace;padding:8px 16px;border-bottom:1px solid #f3f4f6;color:#374151">${escHtml(written)}</td><td style="padding:8px 16px;border-bottom:1px solid #f3f4f6;font-size:11px;font-weight:700;color:${sc};text-transform:uppercase">${sl}</td></tr>`;
+  }).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>EDUNEST IELTS C20</title></head><body style="font-family:sans-serif;background:#f9fafb;padding:40px 20px;margin:0"><div style="max-width:700px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.1)"><div style="background:#e63946;padding:24px 32px"><div style="font-size:22px;font-weight:700;color:#fff">EDUNEST</div><div style="font-size:12px;color:rgba(255,255,255,.8);letter-spacing:2px;text-transform:uppercase;margin-top:4px">IELTS Cambridge 20 — Results</div></div><div style="padding:24px 32px"><table style="font-size:14px;margin-bottom:20px"><tr><td style="padding:4px 20px 4px 0;color:#4b5563">👤</td><td><strong>${studentName}</strong></td></tr><tr><td style="padding:4px 20px 4px 0;color:#4b5563">📅</td><td>${finalDate}</td></tr><tr><td style="padding:4px 20px 4px 0;color:#4b5563">⏱</td><td>${fmtTime(secs)}</td></tr></table><div style="border:2px solid #e5e7eb;border-radius:8px;overflow:hidden"><div style="background:#f3f4f6;padding:10px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#6b7280">Word Results (400 words)</div><table style="width:100%;border-collapse:collapse">${rows}</table></div></div></div></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`EDUNEST_IELTS_C20_${sanitize(studentName)}_${finalDate}.html`;a.click();
+}
+
+$('pdf-btn').addEventListener('click',genPDF);
+function genPDF(){
+  const{jsPDF}=window.jspdf;if(!jsPDF)return;
+  const doc=new jsPDF({unit:'pt',format:'a4'});
+  const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+  doc.setFillColor(230,57,70);doc.rect(0,0,pw,80,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text('EDUNEST',36,36);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(255,220,220);doc.text('IELTS Cambridge 20 — Results',36,56);
+  let y=104;
+  [['Student:',studentName],['Set:',SET_TITLE],['Date:',finalDate],['Time:',fmtTime(secs)]].forEach(([l,v])=>{
+    doc.setFont('helvetica','bold');doc.setTextColor(31,41,55);doc.setFontSize(11);doc.text(l,36,y);
+    doc.setFont('helvetica','normal');doc.setTextColor(75,85,99);doc.text(v,160,y);y+=19;
+  });
+  y+=6;doc.setDrawColor(229,231,235);doc.setLineWidth(1);doc.line(36,y,pw-36,y);y+=16;
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(31,41,55);doc.text('Word Results',36,y);y+=14;
+  deck.forEach((w,i)=>{
+    if(y>ph-60){doc.addPage();y=40}
+    const r=results[i],written=r?r.written:'(skipped)',status=r?r.status:'s';
+    const statusLabel=status==='k'?'KNEW':status==='r'?'MISSED':'SKIPPED';
+    if(i%2===0){doc.setFillColor(249,250,251);doc.rect(36,y-11,pw-72,19,'F')}
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(31,41,55);
+    const engTrunc=w.eng.length>38?w.eng.substring(0,36)+'…':w.eng;
+    doc.text(engTrunc,46,y);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(75,85,99);
+    const wt=doc.splitTextToSize(written,185);doc.text(wt[0]||'',200,y);
+    const sc=status==='k'?[34,165,91]:status==='r'?[230,57,70]:[156,163,175];
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(sc[0],sc[1],sc[2]);
+    doc.text(statusLabel,pw-76,y);y+=17;
+  });
+  const tot=doc.internal.getNumberOfPages();
+  for(let p=1;p<=tot;p++){doc.setPage(p);doc.setFontSize(9);doc.setTextColor(156,163,175);doc.text('Generated by EDUNEST | Teacher Toxirov',pw/2,ph-28,{align:'center'})}
+  doc.save(`EDUNEST_IELTS_C20_${sanitize(studentName)}_${finalDate}.pdf`);
+}
+
+document.addEventListener('keydown',e=>{
+  if($('practice-screen').style.display==='none')return;
+  if(!checked){
+    if(e.key==='Tab'){e.preventDefault();if($('write-input').value.trim())checkAnswer();return}
+    if(e.key==='1'){e.preventDefault();skipWord();return}
+  }
+  if(checked&&!answered){
+    if(e.key==='>'){e.preventDefault();markWord(true);return}
+    if(e.key==='<'){e.preventDefault();markWord(false);return}
+  }
+});
+
+const _st=document.createElement('style');
+_st.textContent='@keyframes cardSlide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}';
+document.head.appendChild(_st);
+</script>
+</body>
+</html>
